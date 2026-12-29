@@ -112,6 +112,7 @@ function clean(o,id){if(!o||typeof o!=="object")return null;if(o.del)return{id,d
 <script>
 {
 /* vuoto = archivio privato dell'app; compilato = eventi condivisi tramite link */
+const VER="1798564297";
 const DB_URL="https://koin-dc502-default-rtdb.europe-west1.firebasedatabase.app",online=!!DB_URL;
 const $=s=>document.querySelector(s),E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const mem0={},LS={get(k){try{const v=localStorage.getItem("koin."+k);return v==null?mem0[k]??null:JSON.parse(v)}catch(e){return mem0[k]??null}},set(k,v){mem0[k]=v;try{v==null?localStorage.removeItem("koin."+k):localStorage.setItem("koin."+k,JSON.stringify(v))}catch(e){}}};
@@ -204,7 +205,11 @@ const shut=()=>{F=null;LS.set("draft",null);$("#dlg").close()},err=(s,t)=>{$(s).
 $("#dlg").addEventListener("close",()=>{if($("#dlg").open)return;F=null;LS.set("draft",null)});
 $("#dlg").addEventListener("click",e=>{if(e.target===e.currentTarget&&!F)shut()});
 /* Safari ignora user-scalable: il pizzico va fermato qui */
-for(const g of["gesturestart","gesturechange"])document.addEventListener(g,e=>e.preventDefault(),{passive:false});
+for(const g of["gesturestart","gesturechange","gestureend","dblclick"])document.addEventListener(g,e=>e.preventDefault(),{passive:false,capture:true});
+for(const g of["touchstart","touchmove"])document.addEventListener(g,e=>{if((e.touches.length>1||e.scale&&e.scale!==1)&&e.cancelable)e.preventDefault()},{passive:false,capture:true});
+document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+/* se online c'e' una versione piu' nuova di quella salvata nel telefono, la carica da solo */
+if(online){const ver=async()=>{if(document.hidden||$("#dlg").open)return;try{const t=await(await fetch(location.pathname,{cache:"reload"})).text(),m=t.match(/const VER="([^"]+)"/);if(m&&m[1]!==VER&&LS.get("upd")!==m[1]&&!$("#dlg").open){LS.set("upd",m[1]);location.reload()}}catch(e){}};setTimeout(ver,1500);document.addEventListener("visibilitychange",ver)}
 /* con la tastiera aperta la finestra resta nello spazio visibile e il pulsante non finisce sotto */
 {const vv=window.visualViewport,f=()=>{if(vv.scale>1.05)return;const t=document.documentElement.style;t.setProperty("--vh",vv.height+"px");const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop);t.setProperty("--kb",kb+"px");const on=innerHeight-vv.height>120;if(on!==document.documentElement.classList.contains("kb")){document.documentElement.classList.toggle("kb",on);const a=document.activeElement;if(on&&a&&a.matches("dialog input"))setTimeout(()=>a.scrollIntoView({block:"center"}),60)}};if(vv){vv.addEventListener("resize",f);vv.addEventListener("scroll",f);f()}}
 let tt;function toast(x,l,fn){const t=$("#toast");t.textContent=x;if(l){const b=document.createElement("button");b.textContent=l;b.onclick=()=>{t.hidden=true;fn()};t.append(b)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,l?7000:3000)}
