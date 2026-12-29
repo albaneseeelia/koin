@@ -1,0 +1,14 @@
+{
+  "rules": {
+    "events": {
+      "$id": {
+        ".read": "$id.matches(/^[a-z0-9]{16,40}$/)",
+        ".write": "$id.matches(/^[a-z0-9]{16,40}$/) && newData.exists() && newData.child('rev').val() === (data.exists() ? data.child('rev').val() + 1 : 1)",
+        ".validate": "newData.hasChildren(['rev', 'data'])",
+        "rev": { ".validate": "newData.isNumber()" },
+        "data": { ".validate": "newData.isString() && newData.val().length < 400000" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
