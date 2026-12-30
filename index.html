@@ -140,7 +140,7 @@ function clean(o,id){if(!o||typeof o!=="object")return null;if(o.del)return{id,d
 <script>
 {
 /* vuoto = archivio privato dell'app; compilato = eventi condivisi tramite link */
-const VER="1798613384";
+const VER="1798613637";
 const DB_URL="https://koin-dc502-default-rtdb.europe-west1.firebasedatabase.app",online=!!DB_URL;
 const $=s=>document.querySelector(s),E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const mem0={},LS={get(k){try{const v=localStorage.getItem("koin."+k);return v==null?mem0[k]??null:JSON.parse(v)}catch(e){return mem0[k]??null}},set(k,v){mem0[k]=v;try{v==null?localStorage.removeItem("koin."+k):localStorage.setItem("koin."+k,JSON.stringify(v))}catch(e){}}};
@@ -385,27 +385,25 @@ let pl_;const loadPdf=()=>pl_||(pl_=(async()=>{await new Promise((ok,no)=>{const
 async function pdf(){const l=$("#ld");if(!l.hidden)return;$("#toast").hidden=true;l.hidden=false;try{await Promise.all([loadPdf().catch(()=>{}),new Promise(k=>setTimeout(k,1100))]);await pdf1()}catch(e){toast("Il PDF non è riuscito, riprova")}finally{l.hidden=true}}
 async function pdf1(){let ft;try{ft=await loadPdf()}catch(e){toast("Serve la connessione per creare il PDF");return}
   /* A5: si legge bene sul telefono e si stampa senza problemi */
-  const d=new jspdf.jsPDF({unit:"pt",format:"a5",compress:true}),C0=calc(ST),C=joinC(C0),pl=settleP(C0),A=units(),NP=ppl().length,INK="#1a2029",MU="#626b78",NV="#2a4365",W=d.internal.pageSize.getWidth(),H=d.internal.pageSize.getHeight(),L=30,R=W-30,WD=W-60,BOT=H-44;let y=0;
+  const d=new jspdf.jsPDF({unit:"pt",format:"a5",compress:true}),C0=calc(ST),C=joinC(C0),pl=settleP(C0),A=units(),NP=ppl().length,INK="#1a2029",MU="#626b78",NV="#2a4365",W=d.internal.pageSize.getWidth(),H=d.internal.pageSize.getHeight(),L=30,R=W-30,WD=W-60,BOT=H-30;let y=0;
   d.addFileToVFS("g.ttf",ft.r);d.addFont("g.ttf","G","normal");d.addFileToVFS("gs.ttf",ft.s);d.addFont("gs.ttf","G","bold");d.setProperties({title:"Resoconto "+ST.name,creator:"koin"});
   const cl2=t=>String(t).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,"").replace(/[\u00a0\u202f]/g," ").trim(),
   set=(z,b)=>{d.setFont("G",b?"bold":"normal");d.setFontSize(z)},wrap=(t,m,z,b)=>{set(z,b);return d.splitTextToSize(cl2(t),m)},
   T=(t,x,Y,z,o={})=>{set(z,o.b);d.setTextColor(o.c||INK);d.text(cl2(t),x,Y,{align:o.a||"left"})},
   half=(x,Y,r,s,c)=>{const k=r*.5523;d.setFillColor(c);d.lines([[s*k,0,s*r,r-k,s*r,r],[0,k,-s*(r-k),r,-s*r,r]],x,Y-r,[1,1],"F",true)},
-  title=(t,h)=>{if(y+34+h>BOT){d.addPage();y=18}y+=30;T(t,L,y,14,{b:1});y+=10},
-  /* riga: nome a sinistra, importo a destra, dettagli in grigio sotto */
-  item=(t,a,sm,o={})=>{const aw=(set(12.5,1),d.getTextWidth(cl2(a))),n=wrap(t,WD-aw-(o.card?40:16),12.5,1),k=sm.flatMap(x=>wrap(x,WD-(o.card?28+aw+12:0),10)),h=n.length*16+k.length*13.5+(o.card?20:15);if(y+h>BOT){d.addPage();y=36}
-    const x=o.card?L+14:L,q=o.card?R-14:R;let Y=y+(o.card?22:19);if(o.card){d.setFillColor("#f0f3f7");d.roundedRect(L,y+2,WD,h,9,9,"F")}
-    T(a,q,o.card&&k.length?y+2+h/2+4.5:Y,o.card?14:12.5,{b:1,a:"right"});n.forEach((v,i)=>T(v,x,Y+i*16,12.5,{b:1}));Y+=n.length*16-1.5;k.forEach((v,i)=>T(v,x,Y+i*13.5,10,{c:MU}));y+=h+(o.card?7:0);
-    if(!o.card&&!o.last){d.setDrawColor("#e3e7ed");d.setLineWidth(.6);d.line(L,y,R,y)}};
+  title=(t,h)=>{if(y+22+h>BOT){d.addPage();y=14}y+=20;T(t,L,y,9.5,{b:1,c:NV});y+=5;d.setDrawColor("#d5dbe4");d.setLineWidth(.6);d.line(L,y,R,y);y+=3},
+  /* una riga: nome, dettagli in grigio accanto (sotto solo se non ci stanno), importo a destra */
+  item=(t,a,sm=[])=>{const aw=(set(9,1),d.getTextWidth(cl2(a))),n=wrap(t,WD-aw-14,9),nw=(set(9),d.getTextWidth(n[n.length-1])),f=sm[0]?cl2(sm[0]):"",in1=f&&(set(8),d.getTextWidth(f))<=WD-aw-nw-22,k=(in1?sm.slice(1):sm).flatMap(x=>wrap(x,WD-aw-14,8)),h=n.length*11.5+k.length*10+3;if(y+h>BOT){d.addPage();y=26}
+    T(a,R,y+10,9,{b:1,a:"right"});n.forEach((v,i)=>T(v,L,y+10+i*11.5,9));const Y=y+10+(n.length-1)*11.5;if(in1)T(f,L+nw+8,Y,8,{c:MU});k.forEach((v,i)=>T(v,L,Y+10.5+i*10,8,{c:MU}));y+=h};
   /* testata */
-  const ex=byDate(),dts=ex.map(e=>e.dt),dl=dts.length?(dts[0]===dts[dts.length-1]?D(dts[0]):"dal "+(dts[0].slice(0,7)===dts[dts.length-1].slice(0,7)?+dts[0].slice(8):D(dts[0]))+" al "+D(dts[dts.length-1])):"",nl=wrap(ST.name,WD,21,1).slice(0,2),hh=128+nl.length*25;
-  d.setFillColor(NV);d.rect(-1,-1,W+4,hh+1,"F");half(L+6.4,31,7,-1,"#fff");half(L+7.6,33,7,1,"#9fb4d1");T("koin",L+20,36.5,12.5,{b:1,c:"#fff"});
-  nl.forEach((v,i)=>T(v,L,70+i*25,21,{b:1,c:"#fff"}));y=70+(nl.length-1)*25;T("Totale speso",L,y+26,10,{c:"#c9d6e8"});T(M(C.tot),L,y+53,25,{b:1,c:"#fff"});T((NP===1?"1 persona":NP+" persone")+(dl?", "+dl:""),R,y+53,10,{c:"#c9d6e8",a:"right"});y=hh;
-  title("Chi paga chi",60);if(pl.length)pl.forEach(p=>item(un(p.f),M(p.a),["a "+un(p.t)],{card:1}));else{y+=10;T(C.n?"Tutti in pari: nessuno deve niente.":"Non ci sono ancora spese.",L,y+4,11,{c:MU});y+=10}
-  if(C.n){title("Quanto costa a ciascuno",60);A.filter(m=>!m.c).forEach((m,i,X)=>item(un(m.id),M(C.S[m.id]),[],{last:i===X.length-1}));A.filter(m=>m.c&&C.bal[m.id]).forEach(m=>{const b=C.bal[m.id];y+=8;T(m.n+": "+(b<0?"restano ":"mancano ")+M(Math.abs(b)),L,y+8,10,{c:MU});y+=8})}
-  if(ex.length){title("Spese",50);ex.forEach((e,i)=>{const pay=(e.in?"ricevuto da ":"pagato da ")+payers(e),V=e.lines.filter(l=>!l.r),rs=e.lines.find(l=>l.r),one=e.lines.length===1;item(e.d,xM(e),[D(e.dt)+", "+pay+(one?", "+per(e.lines[0]):""),...(one?[]:[...V.map(l=>l.d+" "+M(l.a)+", "+per(l)),...(rs?["Il resto "+M(rs.a)+", "+per(rs)]:[])])],{last:i===ex.length-1})})}
-  const py=live("pay");if(py.length){title("Pagamenti già fatti",50);py.forEach((p,i)=>item(pn(p,"f"),M(p.a),["a "+pn(p,"t")+", "+D(p.dt)+(chi(p)?", "+chi(p):"")],{last:i===py.length-1}))}
-  const N=d.getNumberOfPages();for(let i=1;i<=N;i++){d.setPage(i);T("Aggiornato al "+new Date().toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"}),L,H-20,8.5,{c:MU});if(N>1)T(i+" di "+N,R,H-20,8.5,{c:MU,a:"right"})}
+  const ex=byDate(),dts=ex.map(e=>e.dt),dl=dts.length?(dts[0]===dts[dts.length-1]?D(dts[0]):"dal "+(dts[0].slice(0,7)===dts[dts.length-1].slice(0,7)?+dts[0].slice(8):D(dts[0]))+" al "+D(dts[dts.length-1])):"",tw=(set(13,1),d.getTextWidth(cl2(M(C.tot)))),nl=wrap(ST.name,WD-tw-20,13,1).slice(0,2);
+  half(L+4,26,4.4,-1,NV);half(L+4.8,27.3,4.4,1,"#8fa3bd");T("koin",L+13,29.6,8.5,{b:1});T("Aggiornato al "+new Date().toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"}),R,29.6,7.5,{c:MU,a:"right"});
+  nl.forEach((v,i)=>T(v,L,54+i*16,13,{b:1}));T(M(C.tot),R,54,13,{b:1,a:"right"});y=54+(nl.length-1)*16+12;T((NP===1?"1 persona":NP+" persone")+(dl?", "+dl:""),L,y,8,{c:MU});T("totale",R,y,8,{c:MU,a:"right"});y+=2;
+  title("Chi paga chi",20);if(pl.length)pl.forEach(p=>item(un(p.f)+" → "+un(p.t),M(p.a)));else{T(C.n?"Tutti in pari: nessuno deve niente.":"Non ci sono ancora spese.",L,y+10,8.5,{c:MU});y+=14}
+  if(C.n){title("Quanto costa a ciascuno",20);A.filter(m=>!m.c).forEach(m=>item(un(m.id),M(C.S[m.id])));A.filter(m=>m.c&&C.bal[m.id]).forEach(m=>{const b=C.bal[m.id];item(m.n,M(Math.abs(b)),[b<0?"restano":"mancano"])})}
+  if(ex.length){title("Spese",20);ex.forEach(e=>{const pay=(e.in?"ricevuto da ":"pagato da ")+payers(e),V=e.lines.filter(l=>!l.r),rs=e.lines.find(l=>l.r),one=e.lines.length===1;item(e.d,xM(e),[(+e.dt.slice(8))+"/"+(+e.dt.slice(5,7))+", "+pay+(one?", "+per(e.lines[0]):""),...(one?[]:[...V.map(l=>l.d+" "+M(l.a)+", "+per(l)),...(rs?["Il resto "+M(rs.a)+", "+per(rs)]:[])])])})}
+  const py=live("pay");if(py.length){title("Pagamenti già fatti",20);py.forEach(p=>item(pn(p,"f")+" → "+pn(p,"t"),M(p.a),[(+p.dt.slice(8))+"/"+(+p.dt.slice(5,7))+(chi(p)?", "+chi(p):"")]))}
+  const N=d.getNumberOfPages();if(N>1)for(let i=1;i<=N;i++){d.setPage(i);T(i+" di "+N,R,H-16,7.5,{c:MU,a:"right"})}
   await give(fname("pdf"),d.output("blob"))}
 
 /* ----- eventi ----- */
