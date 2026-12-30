@@ -140,7 +140,7 @@ function clean(o,id){if(!o||typeof o!=="object")return null;if(o.del)return{id,d
 <script>
 {
 /* vuoto = archivio privato dell'app; compilato = eventi condivisi tramite link */
-const VER="1798613637";
+const VER="1798613884";
 const DB_URL="https://koin-dc502-default-rtdb.europe-west1.firebasedatabase.app",online=!!DB_URL;
 const $=s=>document.querySelector(s),E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const mem0={},LS={get(k){try{const v=localStorage.getItem("koin."+k);return v==null?mem0[k]??null:JSON.parse(v)}catch(e){return mem0[k]??null}},set(k,v){mem0[k]=v;try{v==null?localStorage.removeItem("koin."+k):localStorage.setItem("koin."+k,JSON.stringify(v))}catch(e){}}};
@@ -391,18 +391,20 @@ async function pdf1(){let ft;try{ft=await loadPdf()}catch(e){toast("Serve la con
   set=(z,b)=>{d.setFont("G",b?"bold":"normal");d.setFontSize(z)},wrap=(t,m,z,b)=>{set(z,b);return d.splitTextToSize(cl2(t),m)},
   T=(t,x,Y,z,o={})=>{set(z,o.b);d.setTextColor(o.c||INK);d.text(cl2(t),x,Y,{align:o.a||"left"})},
   half=(x,Y,r,s,c)=>{const k=r*.5523;d.setFillColor(c);d.lines([[s*k,0,s*r,r-k,s*r,r],[0,k,-s*(r-k),r,-s*r,r]],x,Y-r,[1,1],"F",true)},
-  title=(t,h)=>{if(y+22+h>BOT){d.addPage();y=14}y+=20;T(t,L,y,9.5,{b:1,c:NV});y+=5;d.setDrawColor("#d5dbe4");d.setLineWidth(.6);d.line(L,y,R,y);y+=3},
-  /* una riga: nome, dettagli in grigio accanto (sotto solo se non ci stanno), importo a destra */
-  item=(t,a,sm=[])=>{const aw=(set(9,1),d.getTextWidth(cl2(a))),n=wrap(t,WD-aw-14,9),nw=(set(9),d.getTextWidth(n[n.length-1])),f=sm[0]?cl2(sm[0]):"",in1=f&&(set(8),d.getTextWidth(f))<=WD-aw-nw-22,k=(in1?sm.slice(1):sm).flatMap(x=>wrap(x,WD-aw-14,8)),h=n.length*11.5+k.length*10+3;if(y+h>BOT){d.addPage();y=26}
-    T(a,R,y+10,9,{b:1,a:"right"});n.forEach((v,i)=>T(v,L,y+10+i*11.5,9));const Y=y+10+(n.length-1)*11.5;if(in1)T(f,L+nw+8,Y,8,{c:MU});k.forEach((v,i)=>T(v,L,Y+10.5+i*10,8,{c:MU}));y+=h};
+  /* griglia unica per tutte le tabelle: [x, larghezza, titolo, a destra] */
+  CD=[L,28,"Data"],C1=[L+32,98],C2=[L+138,78],C3=[L+224,78],CA=[R-54,54,"Importo",1],ln=(c,w)=>{d.setDrawColor(c);d.setLineWidth(w);d.line(L,y,R,y)},
+  tbl=(t,cols,rows)=>{const hd=()=>{y+=9;cols.forEach(c=>c[2]&&T(c[2],c[3]?c[0]+c[1]:c[0],y,7.5,{c:MU,a:c[3]?"right":"left"}));y+=4.5;ln("#b9c3d1",.7)},H1=r=>{const z=r.s?8:9,cs=cols.map((c,i)=>r.v[i]?wrap(r.v[i],c[1],z,c[3]&&!r.s||r.b):[]);return{z,cs,h:Math.max(1,...cs.map(x=>x.length))*(z+2.2)+(r.s?1.5:5.5)}};
+    const f=rows.slice(0,1+rows.slice(1).findIndex(r=>!r.s)||rows.length).reduce((a,r)=>a+H1(r).h,0);if(y+36+Math.min(f,200)>BOT){d.addPage();y=12}y+=21;T(t,L,y,10,{b:1,c:NV});y+=2;hd();
+    rows.forEach((r,n)=>{const{z,cs,h}=H1(r);let g=0;if(!r.s)for(let k=n+1;rows[k]&&rows[k].s;k++)g+=H1(rows[k]).h;if(rows[n+1]&&rows[n+1].b)g+=16;if(y+h+(g<300?g:0)>BOT){d.addPage();y=18;hd()}
+      cs.forEach((x,i)=>{const c=cols[i];x.forEach((v,k)=>T(v,c[3]?c[0]+c[1]:c[0]+(r.s&&c[0]===C1[0]?6:0),y+(r.s?0:3)+z+k*(z+2.2)-.5,z,{b:c[3]&&!r.s||r.b,a:c[3]?"right":"left",c:r.s||c===CD?MU:INK}))});y+=h;if(!(rows[n+1]&&rows[n+1].s))ln("#e6e9ee",.5)})},gg=x=>(+x.slice(8))+"/"+(+x.slice(5,7));
   /* testata */
   const ex=byDate(),dts=ex.map(e=>e.dt),dl=dts.length?(dts[0]===dts[dts.length-1]?D(dts[0]):"dal "+(dts[0].slice(0,7)===dts[dts.length-1].slice(0,7)?+dts[0].slice(8):D(dts[0]))+" al "+D(dts[dts.length-1])):"",tw=(set(13,1),d.getTextWidth(cl2(M(C.tot)))),nl=wrap(ST.name,WD-tw-20,13,1).slice(0,2);
   half(L+4,26,4.4,-1,NV);half(L+4.8,27.3,4.4,1,"#8fa3bd");T("koin",L+13,29.6,8.5,{b:1});T("Aggiornato al "+new Date().toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"}),R,29.6,7.5,{c:MU,a:"right"});
   nl.forEach((v,i)=>T(v,L,54+i*16,13,{b:1}));T(M(C.tot),R,54,13,{b:1,a:"right"});y=54+(nl.length-1)*16+12;T((NP===1?"1 persona":NP+" persone")+(dl?", "+dl:""),L,y,8,{c:MU});T("totale",R,y,8,{c:MU,a:"right"});y+=2;
-  title("Chi paga chi",20);if(pl.length)pl.forEach(p=>item(un(p.f)+" → "+un(p.t),M(p.a)));else{T(C.n?"Tutti in pari: nessuno deve niente.":"Non ci sono ancora spese.",L,y+10,8.5,{c:MU});y+=14}
-  if(C.n){title("Quanto costa a ciascuno",20);A.filter(m=>!m.c).forEach(m=>item(un(m.id),M(C.S[m.id])));A.filter(m=>m.c&&C.bal[m.id]).forEach(m=>{const b=C.bal[m.id];item(m.n,M(Math.abs(b)),[b<0?"restano":"mancano"])})}
-  if(ex.length){title("Spese",20);ex.forEach(e=>{const pay=(e.in?"ricevuto da ":"pagato da ")+payers(e),V=e.lines.filter(l=>!l.r),rs=e.lines.find(l=>l.r),one=e.lines.length===1;item(e.d,xM(e),[(+e.dt.slice(8))+"/"+(+e.dt.slice(5,7))+", "+pay+(one?", "+per(e.lines[0]):""),...(one?[]:[...V.map(l=>l.d+" "+M(l.a)+", "+per(l)),...(rs?["Il resto "+M(rs.a)+", "+per(rs)]:[])])])})}
-  const py=live("pay");if(py.length){title("Pagamenti già fatti",20);py.forEach(p=>item(pn(p,"f")+" → "+pn(p,"t"),M(p.a),[(+p.dt.slice(8))+"/"+(+p.dt.slice(5,7))+(chi(p)?", "+chi(p):"")]))}
+  const W1=[L,130],ca=[...CA];ca[2]="Quanto";if(pl.length)tbl("Chi paga chi",[[...W1,"Chi paga"],[C2[0],160,"A chi"],ca],pl.map(p=>({v:[un(p.f),un(p.t),M(p.a)]})));else{y+=21;T("Chi paga chi",L,y,10,{b:1,c:NV});T(C.n?"Tutti in pari: nessuno deve niente.":"Non ci sono ancora spese.",L,y+14,9,{c:MU});y+=16}
+  if(C.n)tbl("Quanto costa a ciascuno",[[L,280,"Persona"],ca],[...A.filter(m=>!m.c).map(m=>({v:[un(m.id),M(C.S[m.id])]})),{b:1,v:["Totale",M(C.tot)]},...A.filter(m=>m.c&&C.bal[m.id]).map(m=>({s:1,v:["Nella "+m.n.toLowerCase()+(C.bal[m.id]<0?" restano ":" mancano ")+M(Math.abs(C.bal[m.id])),""]}))]);
+  if(ex.length)tbl("Spese",[CD,[...C1,"Spesa"],[...C2,"Pagata da"],[...C3,"Divisa tra"],CA],ex.flatMap(e=>{const k=ord(Object.keys(e.pay)),of=l=>who(l),one=e.lines.length===1;return[{v:[gg(e.dt),e.d+(e.in?" (entrata)":""),k.map(n=>nm(n)+(k.length>1?" "+M(e.pay[n]):"")).join(", "),one?of(e.lines[0]):"",xM(e)]},...(one?[]:e.lines.map(l=>({s:1,v:["",l.r?"Il resto":l.d,"",of(l),M(l.a)]})))]}));
+  const py=live("pay");if(py.length)tbl("Pagamenti già fatti",[CD,[...C1,"Da"],[C2[0],160,"A"],CA],py.map(p=>({v:[gg(p.dt),pn(p,"f")+(chi(p)?" ("+chi(p)+")":""),pn(p,"t"),M(p.a)]})));
   const N=d.getNumberOfPages();if(N>1)for(let i=1;i<=N;i++){d.setPage(i);T(i+" di "+N,R,H-16,7.5,{c:MU,a:"right"})}
   await give(fname("pdf"),d.output("blob"))}
 
